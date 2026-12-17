@@ -17,6 +17,7 @@ const groupResponseJSON = `{
 	"id": 42,
 	"name": "origins",
 	"use_next": true,
+	"use_next_cases": ["error", "http_503"],
 	"description": "main origins",
 	"sources": [
 		{
@@ -44,10 +45,11 @@ const groupResponseJSON = `{
 
 func expectedGroup() SourceGroup {
 	return SourceGroup{
-		ID:          42,
-		Name:        "origins",
-		UseNext:     true,
-		Description: "main origins",
+		ID:           42,
+		Name:         "origins",
+		UseNext:      true,
+		UseNextCases: []string{"error", "http_503"},
+		Description:  "main origins",
 		Sources: []Source{
 			{
 				Source:      "203.0.113.10:8080",
@@ -74,9 +76,10 @@ func expectedGroup() SourceGroup {
 
 func fullRequest() *GroupRequest {
 	return &GroupRequest{
-		Name:        "origins",
-		UseNext:     ptr(false),
-		Description: "main origins",
+		Name:         "origins",
+		UseNext:      ptr(false),
+		UseNextCases: []string{"timeout", "http_429"},
+		Description:  "main origins",
 		Sources: []Source{
 			{
 				Source:      "203.0.113.10:8080",
@@ -151,6 +154,7 @@ func TestService_Create(t *testing.T) {
 	assert.JSONEq(t, `{
 		"name": "origins",
 		"use_next": false,
+		"use_next_cases": ["timeout", "http_429"],
 		"description": "main origins",
 		"sources": [
 			{

@@ -22,10 +22,11 @@ const (
 )
 
 type GroupRequest struct {
-	Name        string   `json:"name"`
-	UseNext     *bool    `json:"use_next,omitempty"`
-	Description string   `json:"description"`
-	Sources     []Source `json:"sources"`
+	Name         string   `json:"name"`
+	UseNext      *bool    `json:"use_next,omitempty"`
+	UseNextCases []string `json:"use_next_cases,omitempty"`
+	Description  string   `json:"description"`
+	Sources      []Source `json:"sources"`
 }
 
 type Source struct {
@@ -41,6 +42,7 @@ type SourceGroup struct {
 	ID               int64             `json:"id"`
 	Name             string            `json:"name"`
 	UseNext          bool              `json:"use_next"`
+	UseNextCases     []string          `json:"use_next_cases"`
 	Description      string            `json:"description"`
 	Sources          []Source          `json:"sources"`
 	RelatedResources []RelatedResource `json:"related_resources"`
