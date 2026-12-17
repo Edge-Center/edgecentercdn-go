@@ -53,7 +53,7 @@ func expectedGroup() SourceGroup {
 				Source:      "203.0.113.10:8080",
 				Mode:        SourceModePrimary,
 				Weight:      60,
-				MaxFails:    3,
+				MaxFails:    ptr(3),
 				FailTimeout: 10,
 				Comment:     "main",
 			},
@@ -61,7 +61,7 @@ func expectedGroup() SourceGroup {
 				Source:      "backup.example.com",
 				Mode:        SourceModeBackup,
 				Weight:      40,
-				MaxFails:    1,
+				MaxFails:    ptr(1),
 				FailTimeout: 1,
 			},
 		},
@@ -82,7 +82,7 @@ func fullRequest() *GroupRequest {
 				Source:      "203.0.113.10:8080",
 				Mode:        SourceModePrimary,
 				Weight:      60,
-				MaxFails:    3,
+				MaxFails:    ptr(3),
 				FailTimeout: 10,
 				Comment:     "main",
 			},
@@ -186,6 +186,39 @@ func TestService_Create_LeavesUseNextAndSourceDefaultsToServer(t *testing.T) {
 		"description": "",
 		"sources": [{"source": "203.0.113.10"}]
 	}`, payloadJSON(t, mock.Calls[0].Payload))
+}
+
+func TestService_SendsZeroMaxFails(t *testing.T) {
+	req := &GroupRequest{
+		Name:    "origins",
+		Sources: []Source{{Source: "203.0.113.10", MaxFails: ptr(0)}},
+	}
+
+	tests := []struct {
+		name string
+		call func(svc Service) (*SourceGroup, error)
+	}{
+		{"Create", func(svc Service) (*SourceGroup, error) { return svc.Create(context.Background(), req) }},
+		{"Update", func(svc Service) (*SourceGroup, error) { return svc.Update(context.Background(), 42, req) }},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			mock := &testutil.MockRequester{}
+			mock.RespondWith(json.RawMessage(`{"sources": [{"source": "203.0.113.10", "max_fails": 0}]}`))
+
+			group, err := tt.call(NewService(mock))
+
+			require.NoError(t, err)
+			assert.Equal(t, []Source{{Source: "203.0.113.10", MaxFails: ptr(0)}}, group.Sources)
+			require.Len(t, mock.Calls, 1)
+			assert.JSONEq(t, `{
+				"name": "origins",
+				"description": "",
+				"sources": [{"source": "203.0.113.10", "max_fails": 0}]
+			}`, payloadJSON(t, mock.Calls[0].Payload))
+		})
+	}
 }
 
 func TestService_Create_ValidateError(t *testing.T) {

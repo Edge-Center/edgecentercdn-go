@@ -32,7 +32,7 @@ type Source struct {
 	Source      string     `json:"source"`
 	Mode        SourceMode `json:"mode,omitempty"`
 	Weight      int        `json:"weight,omitempty"`
-	MaxFails    int        `json:"max_fails,omitempty"`
+	MaxFails    *int       `json:"max_fails,omitempty"`
 	FailTimeout int        `json:"fail_timeout,omitempty"`
 	Comment     string     `json:"comment,omitempty"`
 }
